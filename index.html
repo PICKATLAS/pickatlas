@@ -1,49 +1,80 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="PICKATLAS — Discover What's Worth Buying.">
-  <title>PICKATLAS — Discover What's Worth Buying.</title>
+  <meta name="description" content="PICKATLAS - Discover What's Worth Buying. 엄선한 상품 정보와 비교 가이드.">
+  <title>PICKATLAS — Discover What's Worth Buying</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">P</span><span>PICKATLAS</span></a>
-    <nav><a href="#picks" data-i18n="trending">Trending</a><a href="#categories" data-i18n="categories">Categories</a><a href="#about" data-i18n="about">About</a></nav>
-    <div class="right"><button id="language" class="text-button">한국어</button><a href="#disclosure" data-i18n="disclosure">Disclosure</a></div>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="PICKATLAS home">
+      <span class="brand-mark">P</span>
+      <span>PICKATLAS</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#discover" data-i18n="navDiscover">상품 둘러보기</a>
+      <a href="#about" data-i18n="navAbout">소개</a>
+    </nav>
+    <button id="languageToggle" class="language-toggle" type="button" aria-label="Switch language">EN</button>
   </header>
 
   <main>
     <section class="hero">
-      <div>
-        <p class="eyebrow" data-i18n="eyebrow">CURATED GLOBALLY · PICKED THOUGHTFULLY</p>
-        <h1 data-i18n="headline">great discovery.</h1>
-        <p class="intro" data-i18n="intro">A considered selection of useful, interesting, and value-packed products from around the world.</p>
-        <a class="cta" href="#picks" data-i18n="explore">Explore the picks</a>
-      </div>
-      <div class="hero-art"><div class="orbit"></div><div class="orb">P</div><div class="note" data-i18n="worth">Worth<br>your attention.</div></div>
+      <div class="eyebrow" data-i18n="eyebrow">SMART PICKS · CLEAR INFORMATION</div>
+      <h1 data-i18n="heroTitle">살 만한 가치가 있는 제품을<br>더 쉽게 발견하세요.</h1>
+      <p data-i18n="heroText">PICKATLAS는 제품의 특징과 선택 기준을 정리해 현명한 쇼핑을 돕습니다.</p>
+      <a class="hero-link" href="#discover" data-i18n="heroCta">상품 살펴보기 <span>↗</span></a>
     </section>
 
-    <section id="picks" class="section">
-      <div class="section-head"><div><p class="eyebrow">THE EDITOR'S LIST</p><h2 data-i18n="title">Trending discoveries</h2></div><p id="count" class="muted"></p></div>
-      <div class="toolbar">
-        <input id="search" type="search" placeholder="Search products..." aria-label="Search products">
-        <div id="categories" class="filters">
-          <button class="filter active" data-category="all">All</button>
-          <button class="filter" data-category="tech">Tech</button>
-          <button class="filter" data-category="home">Home</button>
-          <button class="filter" data-category="everyday">Everyday</button>
+    <section class="content-section" id="discover">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow" data-i18n="collectionEyebrow">THE COLLECTION</div>
+          <h2 data-i18n="collectionTitle">추천 상품</h2>
         </div>
+        <span id="productCount" class="count">0 ITEMS</span>
       </div>
-      <div id="products" class="products"><p class="empty">Loading product list…</p></div>
-      <p class="database-note" data-i18n="databaseNote">Product listings are added after source, price, and promotion permissions are checked.</p>
+
+      <div class="toolbar">
+        <label class="search-wrap">
+          <span class="sr-only" data-i18n="searchLabel">상품 검색</span>
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="search" placeholder="상품명 또는 키워드 검색" data-i18n-placeholder="searchPlaceholder">
+        </label>
+        <select id="categoryFilter" aria-label="Category filter">
+          <option value="all" data-i18n="allCategories">전체 카테고리</option>
+        </select>
+      </div>
+
+      <div id="productGrid" class="product-grid" aria-live="polite"></div>
+      <div id="emptyState" class="empty-state">
+        <div class="empty-icon">✳</div>
+        <h3 data-i18n="emptyTitle">상품을 준비하고 있어요.</h3>
+        <p data-i18n="emptyText">검토가 완료된 상품부터 이곳에 소개할 예정입니다.</p>
+      </div>
     </section>
 
-    <section id="about" class="about section"><p class="eyebrow">ABOUT PICKATLAS</p><h2 data-i18n="aboutTitle">Find the useful. Skip the noise.</h2><p data-i18n="aboutText">PICKATLAS helps you discover products worth a closer look, with clear information and transparent links.</p></section>
-    <section id="disclosure" class="disclosure"><strong data-i18n="disclosureTitle">Affiliate disclosure</strong><p data-i18n="disclosureText">Some links may be affiliate links. If you purchase through them, PICKATLAS may earn a commission at no additional cost to you.</p></section>
+    <section class="about-section" id="about">
+      <div class="eyebrow" data-i18n="aboutEyebrow">ABOUT PICKATLAS</div>
+      <h2 data-i18n="aboutTitle">구매 전, 필요한 정보를 한곳에.</h2>
+      <p data-i18n="aboutText">상품의 주요 특징과 선택할 때 살펴볼 점을 간결하게 정리합니다. 구매 전에는 판매 페이지에서 최신 가격과 상세 조건을 확인해 주세요.</p>
+    </section>
   </main>
-  <footer>© <span id="year"></span> PICKATLAS · Discover What's Worth Buying.</footer>
+
+  <footer class="site-footer">
+    <div class="footer-top">
+      <a class="brand footer-brand" href="./"><span class="brand-mark">P</span><span>PICKATLAS</span></a>
+      <span class="footer-tagline">Discover What's Worth Buying.</span>
+    </div>
+    <div class="affiliate-notice">
+      <strong data-i18n="disclosureTitle">쿠팡 파트너스 활동 안내</strong>
+      <p data-i18n="disclosureText">이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.</p>
+    </div>
+    <p class="copyright">© <span id="year"></span> PICKATLAS. All rights reserved.</p>
+  </footer>
+
   <script src="app.js"></script>
 </body>
 </html>

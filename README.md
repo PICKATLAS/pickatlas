@@ -1,30 +1,47 @@
-# PICKATLAS — database-ready starter
+# PICKATLAS — Coupang Partners-ready website
 
-This version reads product records from `products.json`. The site is static; `products.json` is the first simple product catalogue, not a secure backend or an automated affiliate API.
+## Upload
+1. Unzip this folder.
+2. In the existing GitHub repository, upload/replace these five files:
+   - `index.html`
+   - `styles.css`
+   - `app.js`
+   - `products.json`
+   - `README.md`
+3. Wait for GitHub Pages to publish, then refresh the site.
 
-## Add a product
-Edit `products.json` and add an object inside the `products` array:
+Do not delete the repository or change its Pages settings.
+
+## Add products
+Edit `products.json`. Example structure (replace all sample values with real, verified information):
 
 ```json
 {
-  "id": "sample-item-001",
-  "name": "Product name",
-  "category": "tech",
-  "description": "An original, fact-checked short description.",
-  "price": "Price checked on YYYY-MM-DD",
-  "imageUrl": "",
-  "productUrl": "https://seller.example/item",
-  "affiliateUrl": ""
+  "products": [
+    {
+      "id": "item-001",
+      "name": "상품명",
+      "name_en": "Product name",
+      "category": "생활",
+      "description": "직접 확인한 상품 특징과 구매 시 고려할 점을 작성합니다.",
+      "description_en": "A concise, factual product summary.",
+      "tags": ["키워드"],
+      "image_url": "https://example.com/your-authorized-image.jpg",
+      "affiliate_url": "https://link.coupang.com/your-approved-affiliate-link"
+    }
+  ]
 }
 ```
 
-Allowed category values used by the current filters: `tech`, `home`, `everyday`.
+- `affiliate_url` must be a real Coupang Partners link generated in the user's approved account.
+- Do not publish placeholder URLs, fabricated prices, unverified claims, or images without permission.
+- `image_url` should point to an image you own or are authorized to use.
+- Keep JSON syntax valid (double quotes, commas between properties).
 
-- Use only product images and descriptions you are authorized to publish.
-- Keep `affiliateUrl` empty until the relevant affiliate program approves the account and link.
-- Do not invent prices, ratings, discounts, or product claims.
-- Add a clear affiliate disclosure before publishing affiliate links.
-- Never put API keys, passwords, or private tokens in this repository.
+## Disclosure
+A Coupang Partners disclosure is visible in the site footer. Keep it visible and do not remove it.
 
-## Publish updates
-Upload the changed `products.json` to the repository root and commit the change. GitHub Pages will redeploy automatically.
+## Important limitations
+This is a static GitHub Pages site. `products.json` is a public data file, not a secure database or backend. It does not automatically import products, generate affiliate links, or publish content. Add and verify product records manually for now.
+
+Coupang Partners approval and compliance are determined by Coupang. Register the promotional website and follow the current program rules. The website update itself does not guarantee approval.

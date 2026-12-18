@@ -1,22 +1,84 @@
-const state={products:[],category:"all",query:"",language:"en"};
-const copy={
- en:{trending:"Trending",categories:"Categories",about:"About",disclosure:"Disclosure",eyebrow:"CURATED GLOBALLY · PICKED THOUGHTFULLY",headline:"great discovery.",intro:"A considered selection of useful, interesting, and value-packed products from around the world.",explore:"Explore the picks",worth:"Worth<br>your attention.",title:"Trending discoveries",databaseNote:"Product listings are added after source, price, and promotion permissions are checked.",aboutTitle:"Find the useful. Skip the noise.",aboutText:"PICKATLAS helps you discover products worth a closer look, with clear information and transparent links.",disclosureTitle:"Affiliate disclosure",disclosureText:"Some links may be affiliate links. If you purchase through them, PICKATLAS may earn a commission at no additional cost to you."},
- ko:{trending:"인기 상품",categories:"카테고리",about:"소개",disclosure:"제휴 고지",eyebrow:"전 세계에서 찾고 · 신중하게 선정합니다",headline:"발견의 즐거움.",intro:"전 세계의 유용하고 흥미로우며 가치 있는 상품을 엄선해 소개합니다.",explore:"상품 둘러보기",worth:"주목할<br>가치가 있는 발견.",title:"주목할 만한 상품",databaseNote:"상품 출처, 가격, 홍보 권한을 확인한 뒤 상품을 등록합니다.",aboutTitle:"쓸모 있는 발견만, 불필요한 정보는 줄이고.",aboutText:"PICKATLAS는 명확한 정보와 투명한 링크로 살펴볼 가치가 있는 상품을 발견하도록 돕습니다.",disclosureTitle:"제휴 링크 고지",disclosureText:"일부 링크는 제휴 링크일 수 있습니다. 해당 링크를 통한 구매가 발생하면 PICKATLAS가 추가 비용 없이 수수료를 받을 수 있습니다."}
+const state = { products: [], language: "ko", category: "all", query: "" };
+const copy = {
+  ko: {
+    navDiscover:"상품 둘러보기",navAbout:"소개",eyebrow:"SMART PICKS · CLEAR INFORMATION",
+    heroTitle:"살 만한 가치가 있는 제품을<br>더 쉽게 발견하세요.",heroText:"PICKATLAS는 제품의 특징과 선택 기준을 정리해 현명한 쇼핑을 돕습니다.",
+    heroCta:"상품 살펴보기",collectionEyebrow:"THE COLLECTION",collectionTitle:"추천 상품",searchLabel:"상품 검색",
+    searchPlaceholder:"상품명 또는 키워드 검색",allCategories:"전체 카테고리",emptyTitle:"상품을 준비하고 있어요.",
+    emptyText:"검토가 완료된 상품부터 이곳에 소개할 예정입니다.",aboutEyebrow:"ABOUT PICKATLAS",
+    aboutTitle:"구매 전, 필요한 정보를 한곳에.",aboutText:"상품의 주요 특징과 선택할 때 살펴볼 점을 간결하게 정리합니다. 구매 전에는 판매 페이지에서 최신 가격과 상세 조건을 확인해 주세요.",
+    disclosureTitle:"쿠팡 파트너스 활동 안내",disclosureText:"이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.",
+    viewProduct:"상품 정보 보기",noLink:"링크 준비 중",noResults:"검색 결과가 없습니다."
+  },
+  en: {
+    navDiscover:"Discover",navAbout:"About",eyebrow:"SMART PICKS · CLEAR INFORMATION",
+    heroTitle:"Discover products<br>worth buying.",heroText:"PICKATLAS organizes product features and buying considerations to help you shop with clarity.",
+    heroCta:"Explore products",collectionEyebrow:"THE COLLECTION",collectionTitle:"Featured picks",searchLabel:"Search products",
+    searchPlaceholder:"Search by product or keyword",allCategories:"All categories",emptyTitle:"Curated picks are coming soon.",
+    emptyText:"Products will appear here after review.",aboutEyebrow:"ABOUT PICKATLAS",
+    aboutTitle:"Useful information before you buy.",aboutText:"We summarize key product features and what to consider when choosing. Check the seller's page for current prices and terms before purchasing.",
+    disclosureTitle:"Coupang Partners Disclosure",disclosureText:"As a Coupang Partners participant, this site may earn a commission from qualifying purchases.",
+    viewProduct:"View product",noLink:"Link coming soon",noResults:"No matching products."
+  }
 };
-function t(key){return copy[state.language][key]||key}
-function renderText(){document.documentElement.lang=state.language==="ko"?"ko":"en";document.querySelectorAll("[data-i18n]").forEach(el=>el.innerHTML=t(el.dataset.i18n));document.getElementById("language").textContent=state.language==="en"?"한국어":"English";document.getElementById("search").placeholder=state.language==="en"?"Search products...":"상품 검색..."}
-function renderProducts(){
- const q=state.query.toLowerCase();
- const list=state.products.filter(p=>(state.category==="all"||String(p.category).toLowerCase()===state.category)&&[p.name,p.description,p.category].join(" ").toLowerCase().includes(q));
- document.getElementById("count").textContent=`${list.length} ${state.language==="ko"?"개 상품":"items"}`;
- const root=document.getElementById("products");
- if(!list.length){root.innerHTML=`<p class="empty">${state.language==="ko"?"아직 등록된 상품이 없습니다. 상품 검증 후 이곳에 공개됩니다.":"No products published yet. Verified picks will appear here."}</p>`;return}
- root.innerHTML=list.map(p=>`<article class="product"><div class="product-image">${p.imageUrl?`<img src="${escapeHtml(p.imageUrl)}" alt="" style="width:100%;height:100%;object-fit:cover">`:"P."}</div><div class="product-body"><span class="tag">${escapeHtml(p.category||"")}</span><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||"")}</p><div class="product-bottom"><span class="price">${escapeHtml(p.price||"")}</span><a href="${escapeHtml(p.affiliateUrl||p.productUrl||"#")}" target="_blank" rel="noopener noreferrer">${state.language==="ko"?"상품 보기 ↗":"View pick ↗"}</a></div></div></article>`).join("");
+const $ = (id) => document.getElementById(id);
+function setLanguage(lang) {
+  state.language = lang;
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    if (copy[lang][key]) el.innerHTML = copy[lang][key];
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+    el.placeholder = copy[lang][el.dataset.i18nPlaceholder] || "";
+  });
+  $("languageToggle").textContent = lang === "ko" ? "EN" : "KO";
+  render();
 }
-function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-document.getElementById("language").addEventListener("click",()=>{state.language=state.language==="en"?"ko":"en";renderText();renderProducts()});
-document.getElementById("search").addEventListener("input",e=>{state.query=e.target.value;renderProducts()});
-document.querySelectorAll(".filter").forEach(b=>b.addEventListener("click",()=>{document.querySelector(".filter.active")?.classList.remove("active");b.classList.add("active");state.category=b.dataset.category;renderProducts()}));
-document.getElementById("year").textContent=new Date().getFullYear();
-renderText();
-fetch("./products.json").then(r=>{if(!r.ok)throw new Error("products.json not found");return r.json()}).then(data=>{state.products=Array.isArray(data.products)?data.products:[];renderProducts()}).catch(()=>{document.getElementById("products").innerHTML='<p class="empty">Could not load products.json. Please check the repository files.</p>'});
+function safeText(value) { return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function render() {
+  const lang = state.language;
+  const q = state.query.toLowerCase();
+  const filtered = state.products.filter(p => {
+    const categoryMatch = state.category === "all" || p.category === state.category;
+    const searchable = [p.name, p.description, p.category, ...(p.tags || [])].join(" ").toLowerCase();
+    return categoryMatch && searchable.includes(q);
+  });
+  $("productCount").textContent = `${filtered.length} ITEMS`;
+  $("productGrid").innerHTML = filtered.map(p => {
+    const name = lang === "en" ? (p.name_en || p.name) : p.name;
+    const desc = lang === "en" ? (p.description_en || p.description) : p.description;
+    const hasLink = typeof p.affiliate_url === "string" && /^https:\/\/[^\s]+$/i.test(p.affiliate_url);
+    const image = p.image_url && /^https:\/\/[^\s]+$/i.test(p.image_url)
+      ? `<img src="${safeText(p.image_url)}" alt="${safeText(name)}" loading="lazy">`
+      : `<span>PICKATLAS</span>`;
+    return `<article class="product-card"><div class="product-image">${image}</div><div class="product-info"><span class="product-category">${safeText(p.category || "PICK")}</span><h3>${safeText(name)}</h3><p>${safeText(desc || "")}</p><a class="product-link ${hasLink ? "" : "disabled"}" ${hasLink ? `href="${safeText(p.affiliate_url)}" target="_blank" rel="sponsored nofollow noopener"` : 'aria-disabled="true"'}>${hasLink ? copy[lang].viewProduct : copy[lang].noLink}</a></div></article>`;
+  }).join("");
+  $("emptyState").style.display = filtered.length ? "none" : "block";
+  if (state.products.length && !filtered.length) $("emptyState").querySelector("p").textContent = copy[lang].noResults;
+  else $("emptyState").querySelector("p").textContent = copy[lang].emptyText;
+}
+function buildCategories() {
+  const select = $("categoryFilter");
+  const categories = [...new Set(state.products.map(p => p.category).filter(Boolean))];
+  select.innerHTML = `<option value="all">${copy[state.language].allCategories}</option>` +
+    categories.map(c => `<option value="${safeText(c)}">${safeText(c)}</option>`).join("");
+}
+async function init() {
+  $("year").textContent = new Date().getFullYear();
+  $("languageToggle").addEventListener("click", () => setLanguage(state.language === "ko" ? "en" : "ko"));
+  $("searchInput").addEventListener("input", e => { state.query = e.target.value.trim(); render(); });
+  $("categoryFilter").addEventListener("change", e => { state.category = e.target.value; render(); });
+  try {
+    const response = await fetch("products.json", { cache: "no-store" });
+    if (!response.ok) throw new Error("products.json unavailable");
+    const data = await response.json();
+    state.products = Array.isArray(data.products) ? data.products : [];
+  } catch (error) {
+    console.error(error);
+    state.products = [];
+  }
+  buildCategories();
+  setLanguage("ko");
+}
+init();
