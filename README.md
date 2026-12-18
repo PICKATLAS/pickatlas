@@ -1,29 +1,30 @@
-# PICKATLAS starter website
+# PICKATLAS — database-ready starter
 
-This is a responsive static-site prototype for PICKATLAS. It includes:
-- English/Korean language toggle
-- Product search and category filters
-- Affiliate disclosure section
-- Responsive layout for desktop and mobile
+This version reads product records from `products.json`. The site is static; `products.json` is the first simple product catalogue, not a secure backend or an automated affiliate API.
 
-## Important before publishing
-This is a front-end starter, not a live website or a connected affiliate system.
-The three product cards are placeholders. Replace them only with products and assets
-that you are authorized to promote. Do not publish unverified prices, ratings, images,
-or affiliate claims.
+## Add a product
+Edit `products.json` and add an object inside the `products` array:
 
-## Free deployment route
-A simple route is GitHub Pages:
-1. Create/sign in to a GitHub account.
-2. Create a new public repository named `pickatlas`.
-3. Upload `index.html`, `styles.css`, and `app.js` to the repository root.
-4. Open Settings -> Pages.
-5. Under Build and deployment, choose Deploy from a branch, select `main` and `/ (root)`, then Save.
-6. GitHub will provide a public `github.io` address after deployment.
+```json
+{
+  "id": "sample-item-001",
+  "name": "Product name",
+  "category": "tech",
+  "description": "An original, fact-checked short description.",
+  "price": "Price checked on YYYY-MM-DD",
+  "imageUrl": "",
+  "productUrl": "https://seller.example/item",
+  "affiliateUrl": ""
+}
+```
 
-A custom domain is optional and usually costs money. Do not purchase one until the project is validated.
+Allowed category values used by the current filters: `tech`, `home`, `everyday`.
 
-## Next integration stage
-Connect a controlled product database and approved affiliate APIs. Keep API secrets in a server-side secret store
-or Apps Script Properties; never put secrets in browser JavaScript or share them in chat.
-Keep new content in REVIEW status until manually approved.
+- Use only product images and descriptions you are authorized to publish.
+- Keep `affiliateUrl` empty until the relevant affiliate program approves the account and link.
+- Do not invent prices, ratings, discounts, or product claims.
+- Add a clear affiliate disclosure before publishing affiliate links.
+- Never put API keys, passwords, or private tokens in this repository.
+
+## Publish updates
+Upload the changed `products.json` to the repository root and commit the change. GitHub Pages will redeploy automatically.

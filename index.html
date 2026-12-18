@@ -2,71 +2,48 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Discover trending products and smart finds from around the world.">
-  <title>PICKATLAS — Discover What's Worth Buying</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PICKATLAS — Discover What's Worth Buying.">
+  <title>PICKATLAS — Discover What's Worth Buying.</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#"><span class="brand-mark">P</span><span>PICKATLAS</span></a>
-    <nav><a href="#trending" data-i18n="trending">Trending</a><a href="#categories" data-i18n="categories">Categories</a><a href="#about" data-i18n="about">About</a></nav>
-    <div class="header-actions">
-      <button id="langToggle" class="lang-btn" aria-label="Switch language">한국어</button>
-      <a class="submit-link" href="#disclosure" data-i18n="disclosure">Disclosure</a>
-    </div>
+    <nav><a href="#picks" data-i18n="trending">Trending</a><a href="#categories" data-i18n="categories">Categories</a><a href="#about" data-i18n="about">About</a></nav>
+    <div class="right"><button id="language" class="text-button">한국어</button><a href="#disclosure" data-i18n="disclosure">Disclosure</a></div>
   </header>
 
   <main>
     <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow" data-i18n="eyebrow">THE SMARTER WAY TO DISCOVER</p>
-        <h1 data-i18n="heroTitle">Find your next<br><em>great discovery.</em></h1>
-        <p class="hero-desc" data-i18n="heroDesc">A considered selection of useful, interesting, and value-packed products from around the world.</p>
-        <a class="primary-btn" href="#trending" data-i18n="explore">Explore the picks <span>↗</span></a>
+      <div>
+        <p class="eyebrow" data-i18n="eyebrow">CURATED GLOBALLY · PICKED THOUGHTFULLY</p>
+        <h1 data-i18n="headline">great discovery.</h1>
+        <p class="intro" data-i18n="intro">A considered selection of useful, interesting, and value-packed products from around the world.</p>
+        <a class="cta" href="#picks" data-i18n="explore">Explore the picks</a>
       </div>
-      <div class="hero-art" aria-label="Curated product discovery illustration">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="floating-card card-a"><span class="mini-dot"></span><small>DISCOVER</small><b>Better finds.</b></div>
-        <div class="floating-card card-b"><span class="spark">✳</span><b>Worth<br>your attention.</b></div>
-        <div class="hero-sphere"><span>P</span></div>
-        <div class="hero-caption">CURATED GLOBALLY · PICKED THOUGHTFULLY</div>
-      </div>
+      <div class="hero-art"><div class="orbit"></div><div class="orb">P</div><div class="note" data-i18n="worth">Worth<br>your attention.</div></div>
     </section>
 
-    <section class="section" id="trending">
-      <div class="section-heading"><div><p class="eyebrow" data-i18n="editors">THE EDITOR'S LIST</p><h2 data-i18n="trendingTitle">Trending discoveries</h2></div><span class="section-note" data-i18n="demoNote">Sample layout · products will appear here</span></div>
+    <section id="picks" class="section">
+      <div class="section-head"><div><p class="eyebrow">THE EDITOR'S LIST</p><h2 data-i18n="title">Trending discoveries</h2></div><p id="count" class="muted"></p></div>
       <div class="toolbar">
         <input id="search" type="search" placeholder="Search products..." aria-label="Search products">
-        <div class="filters" id="filters">
-          <button class="filter active" data-category="all" data-i18n="all">All</button>
-          <button class="filter" data-category="tech" data-i18n="tech">Tech</button>
-          <button class="filter" data-category="home" data-i18n="home">Home</button>
-          <button class="filter" data-category="everyday" data-i18n="everyday">Everyday</button>
+        <div id="categories" class="filters">
+          <button class="filter active" data-category="all">All</button>
+          <button class="filter" data-category="tech">Tech</button>
+          <button class="filter" data-category="home">Home</button>
+          <button class="filter" data-category="everyday">Everyday</button>
         </div>
       </div>
-      <div id="productGrid" class="product-grid"></div>
-      <p id="emptyState" class="empty hidden">No matching picks yet. Check back soon.</p>
+      <div id="products" class="products"><p class="empty">Loading product list…</p></div>
+      <p class="database-note" data-i18n="databaseNote">Product listings are added after source, price, and promotion permissions are checked.</p>
     </section>
 
-    <section class="feature-band" id="categories">
-      <div><p class="eyebrow" data-i18n="ourApproach">OUR APPROACH</p><h2 data-i18n="featureTitle">Less noise.<br><em>More useful finds.</em></h2></div>
-      <p data-i18n="featureDesc">We organize interesting products, compare the details that matter, and help you decide what deserves a closer look.</p>
-    </section>
-
-    <section class="about-section" id="about">
-      <p class="eyebrow" data-i18n="aboutLabel">ABOUT PICKATLAS</p>
-      <h2 data-i18n="aboutTitle">A global map of<br>things worth finding.</h2>
-      <p data-i18n="aboutDesc">PICKATLAS is an independent product discovery project. Our goal is to make exploring products simpler through clear information and thoughtful comparisons.</p>
-    </section>
-
-    <section class="disclosure" id="disclosure">
-      <h3 data-i18n="disclosureTitle">Affiliate disclosure</h3>
-      <p data-i18n="disclosureText">Some links may be affiliate links. If you buy through them, PICKATLAS may earn a commission at no extra cost to you. Affiliate relationships do not determine our evaluations.</p>
-    </section>
+    <section id="about" class="about section"><p class="eyebrow">ABOUT PICKATLAS</p><h2 data-i18n="aboutTitle">Find the useful. Skip the noise.</h2><p data-i18n="aboutText">PICKATLAS helps you discover products worth a closer look, with clear information and transparent links.</p></section>
+    <section id="disclosure" class="disclosure"><strong data-i18n="disclosureTitle">Affiliate disclosure</strong><p data-i18n="disclosureText">Some links may be affiliate links. If you purchase through them, PICKATLAS may earn a commission at no additional cost to you.</p></section>
   </main>
-
-  <footer><a class="brand" href="#"><span class="brand-mark">P</span><span>PICKATLAS</span></a><span>© <span id="year"></span> PICKATLAS</span><a href="#disclosure" data-i18n="disclosure">Disclosure</a></footer>
+  <footer>© <span id="year"></span> PICKATLAS · Discover What's Worth Buying.</footer>
   <script src="app.js"></script>
 </body>
 </html>
