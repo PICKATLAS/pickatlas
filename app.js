@@ -52,7 +52,8 @@ function render() {
     const image = p.image_url && /^https:\/\/[^\s]+$/i.test(p.image_url)
       ? `<img src="${safeText(p.image_url)}" alt="${safeText(name)}" loading="lazy">`
       : `<span>PICKATLAS</span>`;
-    return `<article class="product-card"><div class="product-image">${image}</div><div class="product-info"><span class="product-category">${safeText(p.category || "PICK")}</span><h3>${safeText(name)}</h3><p>${safeText(desc || "")}</p><a class="product-link ${hasLink ? "" : "disabled"}" ${hasLink ? `href="${safeText(p.affiliate_url)}" target="_blank" rel="sponsored nofollow noopener"` : 'aria-disabled="true"'}>${hasLink ? copy[lang].viewProduct : copy[lang].noLink}</a></div></article>`;
+    const disclosure = `<p class="product-disclosure">${safeText(copy[lang].disclosureText)}</p>`;
+    return `<article class="product-card"><div class="product-image">${image}</div><div class="product-info"><span class="product-category">${safeText(p.category || "PICK")}</span><h3>${safeText(name)}</h3><p>${safeText(desc || "")}</p>${disclosure}<a class="product-link ${hasLink ? "" : "disabled"}" ${hasLink ? `href="${safeText(p.affiliate_url)}" target="_blank" rel="sponsored nofollow noopener"` : 'aria-disabled="true"'}>${hasLink ? copy[lang].viewProduct : copy[lang].noLink}</a></div></article>`;
   }).join("");
   $("emptyState").style.display = filtered.length ? "none" : "block";
   if (state.products.length && !filtered.length) $("emptyState").querySelector("p").textContent = copy[lang].noResults;
