@@ -39,7 +39,7 @@ Edit `products.json`. Example structure (replace all sample values with real, ve
 - Keep JSON syntax valid (double quotes, commas between properties).
 
 ## Disclosure
-A Coupang Partners disclosure is visible in the site footer. Keep it visible and do not remove it.
+The Coupang Partners disclosure is shown before the product search/listing area, beside each product's affiliate link, and in the footer. Keep all disclosure placements visible. Confirm the exact wording and placement against Coupang Partners' current operating guidance before publishing affiliate content.
 
 ## Important limitations
 This is a static GitHub Pages site. `products.json` is a public data file, not a secure database or backend. It does not automatically import products, generate affiliate links, or publish content. Add and verify product records manually for now.
