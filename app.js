@@ -7,7 +7,7 @@ const copy = {
     searchPlaceholder:"상품명 또는 키워드 검색",allCategories:"전체 카테고리",emptyTitle:"상품을 준비하고 있어요.",
     emptyText:"검토가 완료된 상품부터 이곳에 소개할 예정입니다.",aboutEyebrow:"ABOUT PICKATLAS",
     aboutTitle:"구매 전, 필요한 정보를 한곳에.",aboutText:"상품의 주요 특징과 선택할 때 살펴볼 점을 간결하게 정리합니다. 구매 전에는 판매 페이지에서 최신 가격과 상세 조건을 확인해 주세요.",
-    disclosureTitle:"쿠팡 파트너스 활동 안내",disclosureText:"이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받을 수 있습니다.",
+    disclosureTitle:"쿠팡 파트너스 활동 안내",disclosureText:"이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
     viewProduct:"상품 정보 보기",noLink:"링크 준비 중",noResults:"검색 결과가 없습니다."
   },
   en: {
