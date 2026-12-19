@@ -14,7 +14,23 @@
         "PPS",
         "충전 케이블"
       ],
-      "affiliate_url": "https://link.coupang.com/a/jB6qrFkN1o"
+      "affiliate_url": "https://link.coupang.com/a/jB6qrFkN1o",
+      "options": [
+        "0.5m",
+        "1m",
+        "2m",
+        "블랙",
+        "블루",
+        "화이트"
+      ],
+      "option_note": "판매처 공개 사양 기준 선택 가능 길이·색상이며, 실제 쿠팡 링크에서 제공되는 옵션과 재고는 구매 페이지에서 확인하세요. 이 제휴 링크가 특정 옵션을 미리 선택하는지 확인되지 않았습니다.",
+      "specs": [
+        "최대 60W (20V/3A)",
+        "PD 3.0 · PPS 호환",
+        "USB 2.0 · 최대 480Mbps",
+        "USB-C to USB-C",
+        "영상 출력 미지원"
+      ]
     }
   ]
 }
