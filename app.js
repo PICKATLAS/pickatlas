@@ -52,8 +52,10 @@ function render() {
     const image = p.image_url && /^https:\/\/[^\s]+$/i.test(p.image_url)
       ? `<img src="${safeText(p.image_url)}" alt="${safeText(name)}" loading="lazy">`
       : `<span>PICKATLAS</span>`;
+    const options = Array.isArray(p.options) && p.options.length ? `<div class="product-options"><strong>${lang === "en" ? "Listed options" : "판매처 공개 옵션"}</strong><p>${p.options.map(safeText).join(" · ")}</p><small>${safeText(p.option_note || "")}</small></div>` : "";
+    const specs = Array.isArray(p.specs) && p.specs.length ? `<ul class="product-specs">${p.specs.map(item => `<li>${safeText(item)}</li>`).join("")}</ul>` : "";
     const disclosure = `<p class="product-disclosure">${safeText(copy[lang].disclosureText)}</p>`;
-    return `<article class="product-card"><div class="product-image">${image}</div><div class="product-info"><span class="product-category">${safeText(p.category || "PICK")}</span><h3>${safeText(name)}</h3><p>${safeText(desc || "")}</p>${disclosure}<a class="product-link ${hasLink ? "" : "disabled"}" ${hasLink ? `href="${safeText(p.affiliate_url)}" target="_blank" rel="sponsored nofollow noopener"` : 'aria-disabled="true"'}>${hasLink ? copy[lang].viewProduct : copy[lang].noLink}</a></div></article>`;
+    return `<article class="product-card"><div class="product-image">${image}</div><div class="product-info"><span class="product-category">${safeText(p.category || "PICK")}</span><h3>${safeText(name)}</h3><p>${safeText(desc || "")}</p>${specs}${options}${disclosure}<a class="product-link ${hasLink ? "" : "disabled"}" ${hasLink ? `href="${safeText(p.affiliate_url)}" target="_blank" rel="sponsored nofollow noopener"` : 'aria-disabled="true"'}>${hasLink ? copy[lang].viewProduct : copy[lang].noLink}</a></div></article>`;
   }).join("");
   $("emptyState").style.display = filtered.length ? "none" : "block";
   if (state.products.length && !filtered.length) $("emptyState").querySelector("p").textContent = copy[lang].noResults;
