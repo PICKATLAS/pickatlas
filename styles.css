@@ -18,3 +18,7 @@ nav{display:flex;gap:30px;color:#555d65;font-size:13px}.language-toggle{border:1
 .coupang-widget{width:100%;height:390px;display:flex;justify-content:center;overflow:hidden;background:#fff;}
 .coupang-widget iframe{display:block;width:100%;height:390px;max-width:100%;border:0;}
 @media(max-width:760px){.product-image.coupang-product-image{min-height:390px}.coupang-widget,.coupang-widget iframe{height:390px}}
+
+.product-description.is-collapsed{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;margin-bottom:6px!important;}
+.description-toggle{align-self:flex-start;border:0;background:transparent;color:var(--accent);font:inherit;font-size:12px;font-weight:700;padding:2px 0 12px;cursor:pointer;}
+.description-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
