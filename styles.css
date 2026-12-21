@@ -13,3 +13,8 @@ nav{display:flex;gap:30px;color:#555d65;font-size:13px}.language-toggle{border:1
 .site-footer{padding:36px max(8vw,28px) 24px;background:#fff}.footer-top{display:flex;align-items:center;justify-content:space-between;padding-bottom:24px;border-bottom:1px solid var(--line)}.footer-tagline{font-size:12px;color:var(--muted)}.site-footer .affiliate-notice{margin:22px 0}.copyright{font-size:10px;color:#9298a0;margin:20px 0 0}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:760px){.site-header{height:66px;padding:0 20px}nav{gap:14px;font-size:11px}.hero{padding:76px 24px 82px}.hero p{font-size:14px}.content-section{padding:62px 20px 72px}h2{font-size:27px}.product-grid{grid-template-columns:1fr;gap:14px}.toolbar{flex-direction:column}select{height:48px}.about-section{padding:58px 24px}.site-footer{padding:30px 20px 22px}.footer-tagline{font-size:10px}}
+/* Coupang product widget occupies the full product-media area. */
+.product-image.coupang-product-image{display:block;aspect-ratio:auto;min-height:390px;background:#fff;padding:8px;}
+.coupang-widget{width:100%;height:390px;display:flex;justify-content:center;overflow:hidden;background:#fff;}
+.coupang-widget iframe{display:block;width:100%;height:390px;max-width:100%;border:0;}
+@media(max-width:760px){.product-image.coupang-product-image{min-height:390px}.coupang-widget,.coupang-widget iframe{height:390px}}
