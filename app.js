@@ -48,16 +48,15 @@ function render() {
   $("productGrid").innerHTML = filtered.map(p => {
     const name = lang === "en" ? (p.name_en || p.name) : p.name;
     const desc = lang === "en" ? (p.description_en || p.description) : p.description;
-    const hasLink = typeof p.affiliate_url === "string" && /^https:\/\/[^\s]+$/i.test(p.affiliate_url);
+    const iframeUrl = typeof p.iframe_url === "string" && /^https:\/\/coupa\.ng\/[A-Za-z0-9]+$/.test(p.iframe_url) ? p.iframe_url : "";
     const image = p.image_url && /^https:\/\/[^\s]+$/i.test(p.image_url)
       ? `<img src="${safeText(p.image_url)}" alt="${safeText(name)}" loading="lazy">`
       : `<span>PICKATLAS</span>`;
+    const widget = iframeUrl ? `<div class="coupang-widget"><iframe src="${safeText(iframeUrl)}" width="100%" height="390" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" title="${safeText(name)} 쿠팡 상품 위젯" loading="lazy"></iframe></div>` : "";
     const options = Array.isArray(p.options) && p.options.length ? `<div class="product-options"><strong>${lang === "en" ? "Listed options" : "판매처 공개 옵션"}</strong><p>${p.options.map(safeText).join(" · ")}</p><small>${safeText(p.option_note || "")}</small></div>` : "";
     const specs = Array.isArray(p.specs) && p.specs.length ? `<ul class="product-specs">${p.specs.map(item => `<li>${safeText(item)}</li>`).join("")}</ul>` : "";
-    const iframeUrl = typeof p.iframe_url === "string" && /^https:\/\/coupa\.ng\/[A-Za-z0-9]+$/.test(p.iframe_url) ? p.iframe_url : "";
-    const widget = iframeUrl ? `<div class="coupang-widget"><iframe src="${safeText(iframeUrl)}" width="120" height="240" frameborder="0" scrolling="no" referrerpolicy="unsafe-url" title="${safeText(name)} 쿠팡 상품 위젯" loading="lazy"></iframe></div>` : "";
     const disclosure = `<p class="product-disclosure">${safeText(copy[lang].disclosureText)}</p>`;
-    return `<article class="product-card"><div class="product-image">${image}</div><div class="product-info"><span class="product-category">${safeText(p.category || "PICK")}</span><h3>${safeText(name)}</h3><p>${safeText(desc || "")}</p>${specs}${options}${widget}${disclosure}<a class="product-link ${hasLink ? "" : "disabled"}" ${hasLink ? `href="${safeText(p.affiliate_url)}" target="_blank" rel="sponsored nofollow noopener"` : 'aria-disabled="true"'}>${hasLink ? copy[lang].viewProduct : copy[lang].noLink}</a></div></article>`;
+    return `<article class="product-card"><div class="product-image coupang-product-image">${widget || image}</div><div class="product-info"><span class="product-category">${safeText(p.category || "PICK")}</span><h3>${safeText(name)}</h3><p>${safeText(desc || "")}</p>${specs}${options}${disclosure}</div></article>`;
   }).join("");
   $("emptyState").style.display = filtered.length ? "none" : "block";
   if (state.products.length && !filtered.length) $("emptyState").querySelector("p").textContent = copy[lang].noResults;
