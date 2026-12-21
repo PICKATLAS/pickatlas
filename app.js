@@ -8,7 +8,7 @@ const copy = {
     emptyText:"검토가 완료된 상품부터 이곳에 소개할 예정입니다.",aboutEyebrow:"ABOUT PICKATLAS",
     aboutTitle:"구매 전, 필요한 정보를 한곳에.",aboutText:"상품의 주요 특징과 선택할 때 살펴볼 점을 간결하게 정리합니다. 구매 전에는 판매 페이지에서 최신 가격과 상세 조건을 확인해 주세요.",
     disclosureTitle:"쿠팡 파트너스 활동 안내",disclosureText:"이 사이트는 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.",
-    viewProduct:"상품 정보 보기",noLink:"링크 준비 중",noResults:"검색 결과가 없습니다."
+    viewProduct:"상품 정보 보기",noLink:"링크 준비 중",noResults:"검색 결과가 없습니다.",readMore:"자세히 보기",readLess:"간략히 보기"
   },
   en: {
     navDiscover:"Discover",navAbout:"About",eyebrow:"SMART PICKS · CLEAR INFORMATION",
@@ -18,7 +18,7 @@ const copy = {
     emptyText:"Products will appear here after review.",aboutEyebrow:"ABOUT PICKATLAS",
     aboutTitle:"Useful information before you buy.",aboutText:"We summarize key product features and what to consider when choosing. Check the seller's page for current prices and terms before purchasing.",
     disclosureTitle:"Coupang Partners Disclosure",disclosureText:"As a Coupang Partners participant, this site may earn a commission from qualifying purchases.",
-    viewProduct:"View product",noLink:"Link coming soon",noResults:"No matching products."
+    viewProduct:"View product",noLink:"Link coming soon",noResults:"No matching products.",readMore:"Read more",readLess:"Show less"
   }
 };
 const $ = (id) => document.getElementById(id);
@@ -56,7 +56,7 @@ function render() {
     const options = Array.isArray(p.options) && p.options.length ? `<div class="product-options"><strong>${lang === "en" ? "Listed options" : "판매처 공개 옵션"}</strong><p>${p.options.map(safeText).join(" · ")}</p><small>${safeText(p.option_note || "")}</small></div>` : "";
     const specs = Array.isArray(p.specs) && p.specs.length ? `<ul class="product-specs">${p.specs.map(item => `<li>${safeText(item)}</li>`).join("")}</ul>` : "";
     const disclosure = `<p class="product-disclosure">${safeText(copy[lang].disclosureText)}</p>`;
-    return `<article class="product-card"><div class="product-image coupang-product-image">${widget || image}</div><div class="product-info"><span class="product-category">${safeText(p.category || "PICK")}</span><h3>${safeText(name)}</h3><p>${safeText(desc || "")}</p>${specs}${options}${disclosure}</div></article>`;
+    return `<article class="product-card"><div class="product-image coupang-product-image">${widget || image}</div><div class="product-info"><span class="product-category">${safeText(p.category || "PICK")}</span><h3>${safeText(name)}</h3><p class="product-description is-collapsed">${safeText(desc || "")}</p><button class="description-toggle" type="button" aria-expanded="false">${copy[lang].readMore}</button>${specs}${options}${disclosure}</div></article>`;
   }).join("");
   $("emptyState").style.display = filtered.length ? "none" : "block";
   if (state.products.length && !filtered.length) $("emptyState").querySelector("p").textContent = copy[lang].noResults;
@@ -73,6 +73,15 @@ async function init() {
   $("languageToggle").addEventListener("click", () => setLanguage(state.language === "ko" ? "en" : "ko"));
   $("searchInput").addEventListener("input", e => { state.query = e.target.value.trim(); render(); });
   $("categoryFilter").addEventListener("change", e => { state.category = e.target.value; render(); });
+  $("productGrid").addEventListener("click", e => {
+    const button = e.target.closest(".description-toggle");
+    if (!button) return;
+    const description = button.previousElementSibling;
+    const expanded = button.getAttribute("aria-expanded") === "true";
+    description.classList.toggle("is-collapsed", expanded);
+    button.setAttribute("aria-expanded", String(!expanded));
+    button.textContent = expanded ? copy[state.language].readMore : copy[state.language].readLess;
+  });
   try {
     const response = await fetch("products.json", { cache: "no-store" });
     if (!response.ok) throw new Error("products.json unavailable");
