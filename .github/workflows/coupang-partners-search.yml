@@ -1,0 +1,102 @@
+name: Coupang Partners Product Search
+
+on:
+  workflow_dispatch:
+    inputs:
+      keyword:
+        description: "검색할 쿠팡 상품 키워드"
+        required: true
+        type: string
+      limit:
+        description: "검색 결과 수 (최대 10)"
+        required: false
+        default: "10"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coupang-partners-search
+  cancel-in-progress: false
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Search Coupang Partners API
+        env:
+          COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
+          COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
+          SEARCH_KEYWORD: ${{ inputs.keyword }}
+          SEARCH_LIMIT: ${{ inputs.limit }}
+        run: |
+          node <<'NODE'
+          const crypto = require('node:crypto');
+          const fs = require('node:fs');
+
+          async function main() {
+            const accessKey = process.env.COUPANG_ACCESS_KEY;
+            const secretKey = process.env.COUPANG_SECRET_KEY;
+            const keyword = (process.env.SEARCH_KEYWORD || '').trim();
+            const requestedLimit = Number(process.env.SEARCH_LIMIT || '10');
+            const limit = Number.isInteger(requestedLimit) ? Math.min(10, Math.max(1, requestedLimit)) : 10;
+
+            if (!accessKey || !secretKey) {
+              throw new Error('GitHub Actions Secrets가 설정되지 않았습니다. COUPANG_ACCESS_KEY와 COUPANG_SECRET_KEY를 확인하세요.');
+            }
+            if (!keyword) throw new Error('검색 키워드를 입력하세요.');
+            if (keyword.length > 100) throw new Error('검색 키워드는 100자 이내로 입력하세요.');
+
+            const method = 'GET';
+            const path = '/v2/providers/affiliate_open_api/apis/openapi/products/search';
+            const query = new URLSearchParams({ keyword, limit: String(limit) }).toString();
+            const signedDate = new Date().toISOString()
+              .replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
+              .slice(2);
+            const message = signedDate + method + path + query;
+            const signature = crypto.createHmac('sha256', secretKey).update(message, 'utf8').digest('hex');
+            const authorization = `CEA algorithm=HmacSHA256,access-key=${accessKey},signed-date=${signedDate},signature=${signature}`;
+
+            const url = `https://api-gateway.coupang.com${path}?${query}`;
+            const response = await fetch(url, {
+              method,
+              headers: {
+                Authorization: authorization,
+                'Content-Type': 'application/json;charset=UTF-8'
+              }
+            });
+
+            const raw = await response.text();
+            let payload;
+            try { payload = JSON.parse(raw); }
+            catch { throw new Error(`쿠팡 API가 JSON이 아닌 응답을 반환했습니다 (HTTP ${response.status}).`); }
+
+            if (!response.ok || String(payload.rCode ?? '0') !== '0') {
+              const apiMessage = payload.rMessage || payload.message || '알 수 없는 API 오류';
+              throw new Error(`쿠팡 API 오류 (HTTP ${response.status}, rCode ${payload.rCode ?? 'N/A'}): ${apiMessage}`);
+            }
+
+            // API 상품 상세 데이터는 저장·출력하지 않고, 검색 건수만 확인합니다.
+            const count = Array.isArray(payload.data?.productData) ? payload.data.productData.length : 0;
+            const fetchedAt = new Date().toISOString();
+
+            const summary = [
+              '# 쿠팡 파트너스 상품 검색 실행 결과',
+              '',
+              `- 검색 결과 수: **${count}개**`,
+              `- 조회 시각(UTC): ${fetchedAt}`,
+              '',
+              '> 상품별 API 응답 데이터는 파일, artifact, 로그 또는 사이트에 저장하지 않습니다. 상품 검토 및 게시 여부는 별도 절차로 결정해야 합니다.',
+              '> Search API는 1시간 최대 10회 제한이 있으므로 이 워크플로를 1시간에 10회 초과 실행하지 마세요.'
+            ];
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n') + '\n');
+            console.log(`쿠팡 상품 검색 완료: ${count}개 (상품별 응답 데이터는 저장하지 않음).`);
+          }
+
+          main().catch((error) => {
+            console.error(error.message);
+            process.exit(1);
+          });
+          NODE
