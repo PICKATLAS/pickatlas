@@ -27,10 +27,10 @@ jobs:
     steps:
       - name: Search Coupang Partners API
         env:
-          COUPANG_ACCESS_KEY: \${{ secrets.COUPANG_ACCESS_KEY }}
-          COUPANG_SECRET_KEY: \${{ secrets.COUPANG_SECRET_KEY }}
-          SEARCH_KEYWORD: \${{ inputs.keyword }}
-          SEARCH_LIMIT: \${{ inputs.limit }}
+          COUPANG_ACCESS_KEY: ${{ secrets.COUPANG_ACCESS_KEY }}
+          COUPANG_SECRET_KEY: ${{ secrets.COUPANG_SECRET_KEY }}
+          SEARCH_KEYWORD: ${{ inputs.keyword }}
+          SEARCH_LIMIT: ${{ inputs.limit }}
         run: |
           node <<'NODE'
           const crypto = require('node:crypto');
@@ -57,9 +57,9 @@ jobs:
               .slice(2);
             const message = signedDate + method + path + query;
             const signature = crypto.createHmac('sha256', secretKey).update(message, 'utf8').digest('hex');
-            const authorization = \`CEA algorithm=HmacSHA256,access-key=\${accessKey},signed-date=\${signedDate},signature=\${signature}\`;
+            const authorization = \`CEA algorithm=HmacSHA256,access-key=${accessKey},signed-date=${signedDate},signature=${signature}\`;
 
-            const url = \`https://api-gateway.coupang.com\${path}?\${query}\`;
+            const url = \`https://api-gateway.coupang.com${path}?${query}\`;
             const response = await fetch(url, {
               method,
               headers: {
@@ -71,11 +71,11 @@ jobs:
             const raw = await response.text();
             let payload;
             try { payload = JSON.parse(raw); }
-            catch { throw new Error(\`쿠팡 API가 JSON이 아닌 응답을 반환했습니다 (HTTP \${response.status}).\`); }
+            catch { throw new Error(\`쿠팡 API가 JSON이 아닌 응답을 반환했습니다 (HTTP ${response.status}).\`); }
 
             if (!response.ok || String(payload.rCode ?? '0') !== '0') {
               const apiMessage = payload.rMessage || payload.message || '알 수 없는 API 오류';
-              throw new Error(\`쿠팡 API 오류 (HTTP \${response.status}, rCode \${payload.rCode ?? 'N/A'}): \${apiMessage}\`);
+              throw new Error(\`쿠팡 API 오류 (HTTP ${response.status}, rCode ${payload.rCode ?? 'N/A'}): ${apiMessage}\`);
             }
 
             // API 상품 상세 데이터는 저장·출력하지 않고, 검색 건수만 확인합니다.
@@ -85,14 +85,14 @@ jobs:
             const summary = [
               '# 쿠팡 파트너스 상품 검색 실행 결과',
               '',
-              \`- 검색 결과 수: **\${count}개**\`,
-              \`- 조회 시각(UTC): \${fetchedAt}\`,
+              \`- 검색 결과 수: **${count}개**\`,
+              \`- 조회 시각(UTC): ${fetchedAt}\`,
               '',
               '> 상품별 API 응답 데이터는 파일, artifact, 로그 또는 사이트에 저장하지 않습니다. 상품 검토 및 게시 여부는 별도 절차로 결정해야 합니다.',
               '> Search API는 1시간 최대 10회 제한이 있으므로 이 워크플로를 1시간에 10회 초과 실행하지 마세요.'
             ];
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n') + '\n');
-            console.log(\`쿠팡 상품 검색 완료: \${count}개 (상품별 응답 데이터는 저장하지 않음).\`);
+            console.log(\`쿠팡 상품 검색 완료: ${count}개 (상품별 응답 데이터는 저장하지 않음).\`);
           }
 
           main().catch((error) => {
