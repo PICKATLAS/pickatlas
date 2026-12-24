@@ -34,24 +34,25 @@ jobs:
         run: |
           node <<'NODE'
           const crypto = require('node:crypto');
-          const fs = require('node:fs');
 
           async function main() {
             const accessKey = process.env.COUPANG_ACCESS_KEY;
             const secretKey = process.env.COUPANG_SECRET_KEY;
             const keyword = (process.env.SEARCH_KEYWORD || '').trim();
-            const limit = Math.min(10, Math.max(1, Number.parseInt(process.env.SEARCH_LIMIT || '10', 10) || 10));
+            const requestedLimit = Number(process.env.SEARCH_LIMIT || '10');
+            const limit = Number.isInteger(requestedLimit) ? Math.min(10, Math.max(1, requestedLimit)) : 10;
 
             if (!accessKey || !secretKey) {
               throw new Error('GitHub Actions Secrets가 설정되지 않았습니다. COUPANG_ACCESS_KEY와 COUPANG_SECRET_KEY를 확인하세요.');
             }
             if (!keyword) throw new Error('검색 키워드를 입력하세요.');
+            if (keyword.length > 100) throw new Error('검색 키워드는 100자 이내로 입력하세요.');
 
             const method = 'GET';
             const path = '/v2/providers/affiliate_open_api/apis/openapi/products/search';
             const query = new URLSearchParams({ keyword, limit: String(limit) }).toString();
             const signedDate = new Date().toISOString()
-              .replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z')
+              .replace(/[-:]/g, '').replace(/\\.\\d{3}Z$/, 'Z')
               .slice(2);
             const message = signedDate + method + path + query;
             const signature = crypto.createHmac('sha256', secretKey).update(message, 'utf8').digest('hex');
@@ -72,50 +73,30 @@ jobs:
             catch { throw new Error(`쿠팡 API가 JSON이 아닌 응답을 반환했습니다 (HTTP ${response.status}).`); }
 
             if (!response.ok || String(payload.rCode ?? '0') !== '0') {
-              const message = payload.rMessage || payload.message || '알 수 없는 API 오류';
-              throw new Error(`쿠팡 API 오류 (HTTP ${response.status}, rCode ${payload.rCode ?? 'N/A'}): ${message}`);
+              const apiMessage = payload.rMessage || payload.message || '알 수 없는 API 오류';
+              throw new Error(`쿠팡 API 오류 (HTTP ${response.status}, rCode ${payload.rCode ?? 'N/A'}): ${apiMessage}`);
             }
 
-            const rows = payload.data?.productData || [];
-            const products = rows.map((p) => ({
-              productId: p.productId ?? null,
-              productName: p.productName ?? '',
-              productPrice: p.productPrice ?? null,
-              productImage: p.productImage ?? '',
-              productUrl: p.productUrl ?? '',
-              isRocket: p.isRocket ?? null,
-              isFreeShipping: p.isFreeShipping ?? null
-            }));
-
-            const result = {
-              keyword,
-              fetchedAt: new Date().toISOString(),
-              count: products.length,
-              products
-            };
-            fs.writeFileSync('coupang-search-results.json', JSON.stringify(result, null, 2) + '\n');
+            // API 상품 상세 데이터는 저장·출력하지 않고, 검색 건수만 확인합니다.
+            const count = Array.isArray(payload.data?.productData) ? payload.data.productData.length : 0;
+            const fetchedAt = new Date().toISOString();
 
             const summary = [
-              '# 쿠팡 파트너스 상품 검색 결과',
+              '# 쿠팡 파트너스 상품 검색 실행 결과',
               '',
-              `- 검색어: **${keyword.replace(/[\r\n]/g, ' ')}**`,
-              `- 결과: **${products.length}개**`,
-              `- 조회 시각(UTC): ${result.fetchedAt}`,
+              `- 검색 결과 수: **${count}개**`,
+              `- 조회 시각(UTC): ${fetchedAt}`,
               '',
-              '| 상품명 | 가격 | 로켓배송 | 상품 페이지 |',
-              '|---|---:|:---:|---|',
-              ...products.map((p) => {
-                const name = String(p.productName).replace(/[|\r\n]/g, ' ');
-                const price = p.productPrice == null ? '-' : Number(p.productPrice).toLocaleString('ko-KR') + '원';
-                const rocket = p.isRocket === true ? '예' : p.isRocket === false ? '아니요' : '-';
-                const link = /^https:\/\//.test(p.productUrl) ? `[열기](${p.productUrl})` : '-';
-                return `| ${name} | ${price} | ${rocket} | ${link} |`;
-              }),
-              '',
-              '> 이 결과는 검토용입니다. PICKATLAS 사이트에 자동 게시하지 않습니다. 상품 링크·옵션·정보를 확인한 뒤 별도로 승인해야 합니다.'
+              '> 상품별 API 응답 데이터는 파일, artifact, 로그 또는 사이트에 저장하지 않습니다. 상품 검토 및 게시 여부는 별도 절차로 결정해야 합니다.',
+              '> Search API는 1시간 최대 10회 제한이 있으므로 이 워크플로를 1시간에 10회 초과 실행하지 마세요.'
             ];
-            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n') + '\n');
-            console.log(`쿠팡 상품 검색 완료: ${products.length}개. 상품 상세 데이터는 artifact로 저장했습니다.`);
+            fsSafeSummary(summary.join('\\n') + '\\n');
+            console.log(`쿠팡 상품 검색 완료: ${count}개 (상품별 응답 데이터는 저장하지 않음).`);
+          }
+
+          function fsSafeSummary(text) {
+            const fs = require('node:fs');
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, text);
           }
 
           main().catch((error) => {
@@ -123,12 +104,3 @@ jobs:
             process.exit(1);
           });
           NODE
-
-      - name: Upload review results
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: coupang-search-results
-          path: coupang-search-results.json
-          if-no-files-found: error
-          retention-days: 7
